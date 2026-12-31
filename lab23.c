@@ -29,9 +29,9 @@ void print_num_list(List l);
 void print_history(List l);
 void print_motos(List l, int only_damaged);
 void freelist(List* l);
-List merge_sorted_power_desc(List a, List b);
+List merge_sorted(List a, List b);
 void split_list(List source, List* front, List* back);
-void merge_sort_power_desc(List* head_ref);
+void merge_sort(List* head_ref);
 int task2_simple();
 int task2_medium();
 int dz();
@@ -88,8 +88,8 @@ void insertback_str(List* l, const char* str, const char* date)
     List node = (List)calloc(1, sizeof(struct listitem));
     List cur;
     if (node == NULL) return;
-    strncpy(node->name, str, sizeof(node->name) - 1);
-    strncpy(node->date, date, sizeof(node->date) - 1);
+    strcpy(node->name, str);
+    strcpy(node->date, date);
     if (*l == NULL)
     {
         *l = node;
@@ -106,8 +106,8 @@ void insertback_moto(List* l, const char* brand, int year, const char* reg_date,
     List node = (List)calloc(1, sizeof(struct listitem));
     List cur;
     if (node == NULL) return;
-    strncpy(node->name, brand, sizeof(node->name) - 1);
-    strncpy(node->date, reg_date, sizeof(node->date) - 1);
+    strcpy(node->name, brand);
+    strcpy(node->date, reg_date);
     node->year = year;
     node->power = power;
     node->damaged = damaged;
@@ -173,7 +173,7 @@ void print_history(List l)
     int idx = 1;
     if (l == NULL)
     {
-        printf("(история пуста)\n");
+        printf("(пусто)\n");
         return;
     }
     while (l != NULL)
@@ -211,22 +211,20 @@ void freelist(List* l)
 int task2_simple()
 {
     List l, last;
-    int i, val;
-    printf("\nЗадание 2 (простой уровень, вариант 20 mod 10 = 10)\n");
+    int val;
+    printf("\nЗадание 2\n");
     initlist(&l);
-    printf("Введите 11 целых чисел: ");
-    for (i = 0; i < 11; i++)
+    printf("Введите 11 чисел: ");
+    for (int i = 0; i < 11; i++)
     {
-        if (scanf("%d", &val) != 1) break;
+        scanf("%d", &val);
         insertback_num(&l, val);
     }
-    printf("Исходный список (%d): ", length(l));
+    printf("До удаления (%d): ", length(l));
     print_num_list(l);
 
     if (!isempty(l))
-    {
         destroyItem(&l, l);
-    }
     if (!isempty(l))
     {
         last = l;
@@ -234,7 +232,7 @@ int task2_simple()
             last = last->next;
         destroyItem(&l, last);
     }
-    printf("После удаления первого и последнего (%d): ", length(l));
+    printf("После удаления (%d): ", length(l));
     print_num_list(l);
     freelist(&l);
     return 0;
@@ -244,29 +242,25 @@ int task2_medium()
 {
     List history, cur, next;
     char target_date[32];
-    printf("\nЗадание 2 (средний уровень, вариант 20 mod 8 = 4: история браузера)\n");
+    printf("\nЗадание 2 (история браузера)\n");
     initlist(&history);
-    insertback_str(&history, "https://github.com/Mixdanya", "2026-12-29");
-    insertback_str(&history, "https://sites.google.com/view/course-of-study1-c", "2026-12-30");
-    insertback_str(&history, "https://en.cppreference.com/w/c", "2026-12-29");
-    insertback_str(&history, "https://gcc.gnu.org", "2026-12-30");
+    insertback_str(&history, "google.com", "12.12.2026");
+    insertback_str(&history, "youtube.com", "13.12.2026");
+    insertback_str(&history, "vk.com", "12.12.2026");
+    insertback_str(&history, "yandex.ru", "13.12.2026");
 
     printf("История до удаления:\n");
     print_history(history);
 
-    printf("Введите дату для удаления (например 2026-12-29): ");
-    if (scanf("%31s", target_date) == 1)
+    printf("Введите дату для удаления (например 12.12.2026): ");
+    scanf("%31s", target_date);
+    cur = history;
+    while (cur != NULL)
     {
-        cur = history;
-        while (cur != NULL)
-        {
-            next = cur->next;
-            if (strcmp(cur->date, target_date) == 0)
-            {
-                destroyItem(&history, cur);
-            }
-            cur = next;
-        }
+        next = cur->next;
+        if (strcmp(cur->date, target_date) == 0)
+            destroyItem(&history, cur);
+        cur = next;
     }
     printf("История после удаления:\n");
     print_history(history);
@@ -274,7 +268,7 @@ int task2_medium()
     return 0;
 }
 
-List merge_sorted_power_desc(List a, List b)
+List merge_sorted(List a, List b)
 {
     List result = NULL;
     if (a == NULL) return b;
@@ -282,12 +276,12 @@ List merge_sorted_power_desc(List a, List b)
     if (a->power >= b->power)
     {
         result = a;
-        result->next = merge_sorted_power_desc(a->next, b);
+        result->next = merge_sorted(a->next, b);
     }
     else
     {
         result = b;
-        result->next = merge_sorted_power_desc(a, b->next);
+        result->next = merge_sorted(a, b->next);
     }
     return result;
 }
@@ -317,45 +311,43 @@ void split_list(List source, List* front, List* back)
     slow->next = NULL;
 }
 
-void merge_sort_power_desc(List* head_ref)
+void merge_sort(List* head_ref)
 {
     List head = *head_ref;
     List a, b;
     if (head == NULL || head->next == NULL)
         return;
     split_list(head, &a, &b);
-    merge_sort_power_desc(&a);
-    merge_sort_power_desc(&b);
-    *head_ref = merge_sorted_power_desc(a, b);
+    merge_sort(&a);
+    merge_sort(&b);
+    *head_ref = merge_sorted(a, b);
 }
 
 int dz()
 {
     List motos, found;
     char query[64];
-    printf("\nЗадание 3* / ДЗ (список Мотоциклов, сортировка слиянием по убыванию мощности)\n");
+    printf("\nЗадание 3\n");
     initlist(&motos);
     insertback_moto(&motos, "Yamaha_R1", 2020, "12.04.2021", 200.0f, 1);
     insertback_moto(&motos, "Honda_CBR600", 2018, "05.06.2019", 118.0f, 0);
     insertback_moto(&motos, "Kawasaki_Ninja", 2022, "20.03.2022", 150.0f, 1);
     insertback_moto(&motos, "Ducati_Panigale", 2021, "11.08.2021", 214.0f, 1);
 
-    printf("Все мотоциклы до сортировки:\n");
+    printf("До сортировки:\n");
     print_motos(motos, 0);
 
-    merge_sort_power_desc(&motos);
-    printf("Поврежденные мотоциклы по убыванию мощности:\n");
+    merge_sort(&motos);
+    printf("Поврежденные по убыванию мощности:\n");
     print_motos(motos, 1);
 
-    printf("Введите марку для поиска: ");
-    if (scanf("%63s", query) == 1)
-    {
-        found = getitem_str(motos, query);
-        if (found != NULL)
-            printf("Найден: %s, %d г., %.1f л.с.\n", found->name, found->year, found->power);
-        else
-            printf("Мотоцикл %s не найден.\n", query);
-    }
+    printf("Марка для поиска: ");
+    scanf("%63s", query);
+    found = getitem_str(motos, query);
+    if (found != NULL)
+        printf("Найден: %s, %d г., %.1f л.с.\n", found->name, found->year, found->power);
+    else
+        printf("Не найден.\n");
     freelist(&motos);
     return 0;
 }
